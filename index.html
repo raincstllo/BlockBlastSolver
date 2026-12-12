@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Block Blast AI Solver</title>
+        <style>
+            body { font-family: Arial; background:#0f172a; color:#fff; display:flex; justify-content:center; padding:20px; }
+            .panel { background:#1e293b; padding: 16px; border-radius:12px; display: flex; flex-direction: column; justify-content: center; text-align: center; align-items: center;margin:3%;}
+            .figure-panel {flex:2;}
+            .maingrid-panel {flex:1;}
+            .container {display:flex;}
+            .grid { display:grid; grid-template-columns:repeat(8,34px); gap:5px; justify-content: center; }
+            .cell { width:34px; height:34px; background:#111827; border-radius:4px; }
+            .cell.filled { background:#ef4444; }
+            .cell.placed { outline:2px solid #22c55e; }
+            .cell.clear { background:#facc15 !important; }
+            .figures { display:flex; gap:30px; justify-content: center;}
+            .figure { display:grid; grid-template-columns:repeat(5,20px); gap: 3px; flex:1; width:100%;}
+            .fcell { width:20px; height:20px; background:#111827; cursor:pointer; }
+            .fcell.on { background:#22c55e; }
+            button { margin-top:10px; padding:10px 14px; border:none; border-radius:8px; background:#22c55e; color:#fff; cursor:pointer; width: 100px;}
+            .solutionBox {border-radius:12px; width:100%;}
+            .step { background:#000000; padding:10px; margin-top:10px; border-radius:8px; }
+            .cell, .fcell {user-select: none;}
+            #figures {
+            gap: 12px;
+            }
+
+            @media (max-width: 768px) {.container {display:block;}
+            .figures {display:block;}
+            .figure {padding:5%;}}
+        </style>
+    </head>
+    <body>
+        <div style="width:100%;">
+            <div class="container">
+                <div class="panel maingrid-panel">
+                    <h3>Main Grid</h3>
+                    <div id="grid" class="grid"></div>
+                </div>
+
+                <div class="panel figure-panel">
+                    <h3>Figures</h3>
+                    <div id="figures" class="figures"></div>
+                    <button onclick="runSolver()">Solve</button>
+                </div>
+            </div>
+
+            <div id="solution" class="solutionBox"></div>
+        </div>
+        <script>
+            const ROWS=8, COLS=8;
+            let grid=[], cells=[];
+
+            let isMouseDown = false;
+            let drawMode = null;
+
+            document.addEventListener("mousedown", () => isMouseDown = true);
+            document.addEventListener("mouseup", () => {
+                isMouseDown = false;
+                drawMode = null;
+            });
+
+            let figures=[createEmpty(),createEmpty(),createEmpty()];
+            function createEmpty(){ return Array.from({length:5},()=>Array(5).fill(0)); }
+
+            function createGrid(){
+            const el=document.getElementById('grid');
+            for(let r=0;r<ROWS;r++){
+                grid[r]=[]; cells[r]=[];
+                for(let c=0;c<COLS;c++){
+                let d=document.createElement('div');
+                d.className='cell';
+                d.onmousedown = () => {
+                    drawMode = grid[r][c] === 0; // decide fill or erase
+                    grid[r][c] = drawMode ? 1 : 0;
+                    d.classList.toggle('filled', drawMode);
+                };
+
+                d.onmouseenter = () => {
+                    if (isMouseDown && drawMode !== null) {
+                        grid[r][c] = drawMode ? 1 : 0;
+                        d.classList.toggle('filled', drawMode);
+                    }
+                };
+                grid[r][c]=0; cells[r][c]=d;
+                el.appendChild(d);
+                }
+            }
+            }
+
+            function renderFigures(){
+            const wrap=document.getElementById('figures'); wrap.innerHTML='';
+            figures.forEach((fig,i)=>{
+                let box=document.createElement('div');
+                let g=document.createElement('div'); g.className='figure';
+
+                for(let r=0;r<5;r++){
+                for(let c=0;c<5;c++){
+                    let d=document.createElement('div');
+                    d.className='fcell';
+                    if(fig[r][c]) d.classList.add('on');
+                    d.onmousedown = () => {
+                        drawMode = fig[r][c] === 0;
+                        fig[r][c] = drawMode ? 1 : 0;
+                        d.classList.toggle('on', drawMode);
+                    };
+
+                    d.onmouseenter = () => {
+                        if (isMouseDown && drawMode !== null) {
+                            fig[r][c] = drawMode ? 1 : 0;
+                            d.classList.toggle('on', drawMode);
+                        }
+                    };
+                    g.appendChild(d);
+                }
+                }
+                box.appendChild(g);
+                wrap.appendChild(box);
+            });
+            }
+
+            function extract(fig){
+            let minR=5,maxR=0,minC=5,maxC=0,found=false;
+            for(let r=0;r<5;r++) for(let c=0;c<5;c++) if(fig[r][c]){
+                found=true; minR=Math.min(minR,r); maxR=Math.max(maxR,r);
+                minC=Math.min(minC,c); maxC=Math.max(maxC,c);
+            }
+            if(!found) return null;
+            let res=[];
+            for(let r=minR;r<=maxR;r++){
+                let row=[];
+                for(let c=minC;c<=maxC;c++) row.push(fig[r][c]);
+                res.push(row);
+            }
+            return res;
+            }
+
+            function copy(b){ return b.map(r=>[...r]); }
+
+            function canPlace(b,p,r,c){
+            for(let i=0;i<p.length;i++) for(let j=0;j<p[i].length;j++) if(p[i][j]){
+                let nr=r+i,nc=c+j;
+                if(nr>=ROWS||nc>=COLS||b[nr][nc]) return false;
+            }
+            return true;
+            }
+
+            function place(b,p,r,c){
+            let placedCells=[];
+            for(let i=0;i<p.length;i++) for(let j=0;j<p[i].length;j++) if(p[i][j]){
+                b[r+i][c+j]=1;
+                placedCells.push([r+i,c+j]);
+            }
+            let clears = detectClears(b);
+            clearLines(b);
+            return {placedCells, clears};
+            }
+
+            function detectClears(b){
+            let rows=[], cols=[];
+            for(let r=0;r<ROWS;r++) if(b[r].every(x=>x)) rows.push(r);
+            for(let c=0;c<COLS;c++){
+                let full=true;
+                for(let r=0;r<ROWS;r++) if(!b[r][c]) full=false;
+                if(full) cols.push(c);
+            }
+            return {rows, cols};
+            }
+
+            function clearLines(b){
+            for(let r=0;r<ROWS;r++) if(b[r].every(x=>x)) b[r].fill(0);
+            for(let c=0;c<COLS;c++){
+                let full=true;
+                for(let r=0;r<ROWS;r++) if(!b[r][c]) full=false;
+                if(full) for(let r=0;r<ROWS;r++) b[r][c]=0;
+            }
+            }
+
+            function backtrack(board,pieces,step=0){
+            if(step===pieces.length) return {success:true, steps:[]};
+
+            let piece=pieces[step];
+            for(let r=0;r<ROWS;r++){
+                for(let c=0;c<COLS;c++){
+                if(canPlace(board,piece,r,c)){
+                    let nb=copy(board);
+                    let {placedCells, clears}=place(nb,piece,r,c);
+                    let next=backtrack(nb,pieces,step+1);
+                    if(next.success){
+                    return {
+                        success:true,
+                        steps:[{board:nb, placedCells, clears}, ...next.steps]
+                    };
+                    }
+                }
+                }
+            }
+            return {success:false};
+            }
+
+            function renderSteps(steps){
+            let container=document.getElementById('solution');
+            container.innerHTML='';
+
+            steps.forEach((s,i)=>{
+                let div=document.createElement('div');
+                div.className='step';
+                div.innerHTML=`<b>Step ${i+1}</b>`;
+
+                let g=document.createElement('div');
+                g.className='grid';
+
+                for(let r=0;r<ROWS;r++){
+                for(let c=0;c<COLS;c++){
+                    let d=document.createElement('div');
+                    d.className='cell';
+                    if(s.board[r][c]) d.classList.add('filled');
+
+                    // highlight placed piece
+                    if(s.placedCells.some(([rr,cc])=>rr===r && cc===c)){
+                    d.classList.add('placed');
+                    }
+
+                    // highlight clears
+                    if(s.clears.rows.includes(r) || s.clears.cols.includes(c)){
+                    d.classList.add('clear');
+                    }
+
+                    g.appendChild(d);
+                }
+                }
+
+                div.appendChild(g);
+                container.appendChild(div);
+            });
+            }
+
+            function runSolver(){
+            let shapes=figures.map(f=>extract(f)).filter(Boolean);
+            if(shapes.length!==3){ alert('Need exactly 3 figures'); return; }
+
+            let result=backtrack(copy(grid),shapes);
+
+            if(!result.success){
+                document.getElementById('solution').innerHTML='<b>Not winnable</b>';
+                return;
+            }
+
+            renderSteps(result.steps);
+            }
+
+            createGrid();
+            renderFigures();
+        </script>
+    </body>
+</html>
