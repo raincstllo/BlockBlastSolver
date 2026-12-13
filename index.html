@@ -4,36 +4,10 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Block Blast AI Solver</title>
-        <style>
-            body { font-family: Arial; background:#0f172a; color:#fff; display:flex; justify-content:center; padding:20px; }
-            .panel { background:#1e293b; padding: 16px; border-radius:12px; display: flex; flex-direction: column; justify-content: center; text-align: center; align-items: center;margin:3%;}
-            .figure-panel {flex:2;}
-            .maingrid-panel {flex:1;}
-            .container {display:flex;}
-            .grid { display:grid; grid-template-columns:repeat(8,34px); gap:5px; justify-content: center; }
-            .cell { width:34px; height:34px; background:#111827; border-radius:4px; }
-            .cell.filled { background:#ef4444; }
-            .cell.placed { outline:2px solid #22c55e; }
-            .cell.clear { background:#facc15 !important; }
-            .figures { display:flex; gap:30px; justify-content: center;}
-            .figure { display:grid; grid-template-columns:repeat(5,20px); gap: 3px; flex:1; width:100%;}
-            .fcell { width:20px; height:20px; background:#111827; cursor:pointer; }
-            .fcell.on { background:#22c55e; }
-            button { margin-top:10px; padding:10px 14px; border:none; border-radius:8px; background:#22c55e; color:#fff; cursor:pointer; width: 100px;}
-            .solutionBox {border-radius:12px; width:100%;}
-            .step { background:#000000; padding:10px; margin-top:10px; border-radius:8px; }
-            .cell, .fcell {user-select: none;}
-            #figures {
-            gap: 12px;
-            }
-
-            @media (max-width: 768px) {.container {display:block;}
-            .figures {display:block;}
-            .figure {padding:5%;}}
-        </style>
+        <link rel="stylesheet" href="css/styles.css">
     </head>
     <body>
-        <div style="width:100%;">
+        <div class="app">
             <div class="container">
                 <div class="panel maingrid-panel">
                     <h3>Main Grid</h3>
@@ -47,7 +21,7 @@
                 </div>
             </div>
 
-            <div id="solution" class="solutionBox"></div>
+            <div id="solution" class="solution-box"></div>
         </div>
         <script>
             const ROWS=8, COLS=8;
