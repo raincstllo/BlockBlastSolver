@@ -23,8 +23,9 @@
 
             <div id="solution" class="solution-box"></div>
         </div>
+        <script src="js/config.js"></script>
+        <script src="js/solver.js"></script>
         <script>
-            const ROWS=8, COLS=8;
             let grid=[], cells=[];
 
             let isMouseDown = false;
@@ -36,8 +37,7 @@
                 drawMode = null;
             });
 
-            let figures=[createEmpty(),createEmpty(),createEmpty()];
-            function createEmpty(){ return Array.from({length:5},()=>Array(5).fill(0)); }
+            let figures=Array.from({length:FIGURE_COUNT}, createEmptyFigure);
 
             function createGrid(){
             const el=document.getElementById('grid');
@@ -70,8 +70,8 @@
                 let box=document.createElement('div');
                 let g=document.createElement('div'); g.className='figure';
 
-                for(let r=0;r<5;r++){
-                for(let c=0;c<5;c++){
+                for(let r=0;r<FIGURE_SIZE;r++){
+                for(let c=0;c<FIGURE_SIZE;c++){
                     let d=document.createElement('div');
                     d.className='fcell';
                     if(fig[r][c]) d.classList.add('on');
@@ -93,85 +93,6 @@
                 box.appendChild(g);
                 wrap.appendChild(box);
             });
-            }
-
-            function extract(fig){
-            let minR=5,maxR=0,minC=5,maxC=0,found=false;
-            for(let r=0;r<5;r++) for(let c=0;c<5;c++) if(fig[r][c]){
-                found=true; minR=Math.min(minR,r); maxR=Math.max(maxR,r);
-                minC=Math.min(minC,c); maxC=Math.max(maxC,c);
-            }
-            if(!found) return null;
-            let res=[];
-            for(let r=minR;r<=maxR;r++){
-                let row=[];
-                for(let c=minC;c<=maxC;c++) row.push(fig[r][c]);
-                res.push(row);
-            }
-            return res;
-            }
-
-            function copy(b){ return b.map(r=>[...r]); }
-
-            function canPlace(b,p,r,c){
-            for(let i=0;i<p.length;i++) for(let j=0;j<p[i].length;j++) if(p[i][j]){
-                let nr=r+i,nc=c+j;
-                if(nr>=ROWS||nc>=COLS||b[nr][nc]) return false;
-            }
-            return true;
-            }
-
-            function place(b,p,r,c){
-            let placedCells=[];
-            for(let i=0;i<p.length;i++) for(let j=0;j<p[i].length;j++) if(p[i][j]){
-                b[r+i][c+j]=1;
-                placedCells.push([r+i,c+j]);
-            }
-            let clears = detectClears(b);
-            clearLines(b);
-            return {placedCells, clears};
-            }
-
-            function detectClears(b){
-            let rows=[], cols=[];
-            for(let r=0;r<ROWS;r++) if(b[r].every(x=>x)) rows.push(r);
-            for(let c=0;c<COLS;c++){
-                let full=true;
-                for(let r=0;r<ROWS;r++) if(!b[r][c]) full=false;
-                if(full) cols.push(c);
-            }
-            return {rows, cols};
-            }
-
-            function clearLines(b){
-            for(let r=0;r<ROWS;r++) if(b[r].every(x=>x)) b[r].fill(0);
-            for(let c=0;c<COLS;c++){
-                let full=true;
-                for(let r=0;r<ROWS;r++) if(!b[r][c]) full=false;
-                if(full) for(let r=0;r<ROWS;r++) b[r][c]=0;
-            }
-            }
-
-            function backtrack(board,pieces,step=0){
-            if(step===pieces.length) return {success:true, steps:[]};
-
-            let piece=pieces[step];
-            for(let r=0;r<ROWS;r++){
-                for(let c=0;c<COLS;c++){
-                if(canPlace(board,piece,r,c)){
-                    let nb=copy(board);
-                    let {placedCells, clears}=place(nb,piece,r,c);
-                    let next=backtrack(nb,pieces,step+1);
-                    if(next.success){
-                    return {
-                        success:true,
-                        steps:[{board:nb, placedCells, clears}, ...next.steps]
-                    };
-                    }
-                }
-                }
-            }
-            return {success:false};
             }
 
             function renderSteps(steps){
@@ -212,10 +133,10 @@
             }
 
             function runSolver(){
-            let shapes=figures.map(f=>extract(f)).filter(Boolean);
-            if(shapes.length!==3){ alert('Need exactly 3 figures'); return; }
+            let shapes=figures.map(extractShape).filter(Boolean);
+            if(shapes.length!==FIGURE_COUNT){ alert(`Need exactly ${FIGURE_COUNT} figures`); return; }
 
-            let result=backtrack(copy(grid),shapes);
+            let result=solve(copyBoard(grid),shapes);
 
             if(!result.success){
                 document.getElementById('solution').innerHTML='<b>Not winnable</b>';
