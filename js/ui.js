@@ -15,6 +15,22 @@ function initPointerTracking() {
     });
 }
 
+// Makes a cell paintable: click toggles it, dragging applies the same mode.
+function makePaintable(el, matrix, r, c, onClass) {
+    const paint = () => {
+        matrix[r][c] = state.drawMode ? 1 : 0;
+        el.classList.toggle(onClass, state.drawMode);
+    };
+
+    el.addEventListener('mousedown', () => {
+        state.drawMode = matrix[r][c] === 0;
+        paint();
+    });
+    el.addEventListener('mouseenter', () => {
+        if (state.isMouseDown && state.drawMode !== null) paint();
+    });
+}
+
 function createGrid() {
     const el = document.getElementById('grid');
     for (let r = 0; r < ROWS; r++) {
@@ -23,17 +39,7 @@ function createGrid() {
             state.grid[r][c] = 0;
             const cell = document.createElement('div');
             cell.className = 'cell';
-            cell.addEventListener('mousedown', () => {
-                state.drawMode = state.grid[r][c] === 0; // decide fill or erase
-                state.grid[r][c] = state.drawMode ? 1 : 0;
-                cell.classList.toggle('filled', state.drawMode);
-            });
-            cell.addEventListener('mouseenter', () => {
-                if (state.isMouseDown && state.drawMode !== null) {
-                    state.grid[r][c] = state.drawMode ? 1 : 0;
-                    cell.classList.toggle('filled', state.drawMode);
-                }
-            });
+            makePaintable(cell, state.grid, r, c, 'filled');
             el.appendChild(cell);
         }
     }
@@ -53,17 +59,7 @@ function renderFigures() {
                 const cell = document.createElement('div');
                 cell.className = 'fcell';
                 if (fig[r][c]) cell.classList.add('on');
-                cell.addEventListener('mousedown', () => {
-                    state.drawMode = fig[r][c] === 0;
-                    fig[r][c] = state.drawMode ? 1 : 0;
-                    cell.classList.toggle('on', state.drawMode);
-                });
-                cell.addEventListener('mouseenter', () => {
-                    if (state.isMouseDown && state.drawMode !== null) {
-                        fig[r][c] = state.drawMode ? 1 : 0;
-                        cell.classList.toggle('on', state.drawMode);
-                    }
-                });
+                makePaintable(cell, fig, r, c, 'on');
                 g.appendChild(cell);
             }
         }
