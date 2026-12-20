@@ -19,10 +19,11 @@ function runSolver() {
     revealSolution();
 }
 
-// The solution sits at the top; scroll back up to it if the page has scrolled past.
+// The solution sits at the bottom; scroll to it unless its heading is already in view.
 function revealSolution() {
     const title = document.getElementById('solution-title');
-    if (title.getBoundingClientRect().top >= 0) return;
+    const top = title.getBoundingClientRect().top;
+    if (top >= 0 && top < window.innerHeight - 160) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     title.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }

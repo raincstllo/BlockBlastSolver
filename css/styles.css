@@ -91,7 +91,7 @@ h1 {
 
 .side { display: contents; } /* phones: the Solve bar sticks across the whole page */
 
-/* Desktop: solution across the top, board with pieces beside it, all on one screen. */
+/* Desktop: board with pieces beside it, solution across the bottom. */
 @media (min-width: 900px) {
     .page { padding-top: 28px; }
     .masthead { padding-bottom: 16px; }
@@ -99,8 +99,8 @@ h1 {
     .layout {
         grid-template-columns: auto minmax(0, 1fr);
         grid-template-areas:
-            "solution solution"
-            "board side";
+            "board side"
+            "solution solution";
         align-items: start;
         gap: 16px;
         padding-bottom: 28px;
