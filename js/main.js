@@ -19,12 +19,12 @@ function runSolver() {
     revealSolution();
 }
 
-// On narrow screens the solution sits below the inputs, so bring it into view.
+// The solution sits at the top; scroll back up to it if the page has scrolled past.
 function revealSolution() {
-    if (window.matchMedia('(max-width: 899px)').matches) {
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        document.getElementById('solution-title').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    }
+    const title = document.getElementById('solution-title');
+    if (title.getBoundingClientRect().top >= 0) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    title.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }
 
 function clearBoard() {

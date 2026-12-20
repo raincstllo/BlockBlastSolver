@@ -22,15 +22,26 @@
         </header>
 
         <main class="layout">
-            <div class="inputs">
-                <section class="card" aria-labelledby="board-title">
-                    <div class="card-head">
-                        <h2 id="board-title">Board</h2>
-                        <button id="clear-board" type="button" class="link-btn">Clear</button>
-                    </div>
-                    <div id="grid" class="board" role="group" aria-label="Board, tap cells to mark them filled"></div>
-                </section>
+            <section class="card solution-card" aria-labelledby="solution-title">
+                <div class="card-head">
+                    <h2 id="solution-title">Solution</h2>
+                    <ul class="legend" aria-label="Legend">
+                        <li><span class="dot dot-placed"></span>Placed</li>
+                        <li><span class="dot dot-clear"></span>Cleared</li>
+                    </ul>
+                </div>
+                <div id="solution" aria-live="polite"></div>
+            </section>
 
+            <section class="card board-card" aria-labelledby="board-title">
+                <div class="card-head">
+                    <h2 id="board-title">Board</h2>
+                    <button id="clear-board" type="button" class="link-btn">Clear</button>
+                </div>
+                <div id="grid" class="board" role="group" aria-label="Board, tap cells to mark them filled"></div>
+            </section>
+
+            <div class="side">
                 <section class="card" aria-labelledby="pieces-title">
                     <div class="card-head">
                         <h2 id="pieces-title">Pieces</h2>
@@ -43,17 +54,6 @@
                     <button id="solve-btn" type="button" class="btn-primary">Solve</button>
                 </div>
             </div>
-
-            <section class="card solution-card" aria-labelledby="solution-title">
-                <div class="card-head">
-                    <h2 id="solution-title">Solution</h2>
-                    <ul class="legend" aria-label="Legend">
-                        <li><span class="dot dot-placed"></span>Placed</li>
-                        <li><span class="dot dot-clear"></span>Cleared</li>
-                    </ul>
-                </div>
-                <div id="solution" aria-live="polite"></div>
-            </section>
         </main>
     </div>
 </body>
