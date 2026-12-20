@@ -109,10 +109,16 @@ h1 {
     .board-card { grid-area: board; }
     .side {
         grid-area: side;
+        align-self: stretch; /* match the board card's height */
         display: grid;
+        grid-template-rows: 1fr auto;
         gap: 16px;
-        align-content: start;
     }
+    /* The pieces card grows to fill the column; each editor centres in its taller well. */
+    .side .card { display: flex; flex-direction: column; }
+    .side .pieces { flex: 1; }
+    .side .piece { grid-template-rows: auto 1fr; }
+    .side .piece-grid { align-self: center; }
 }
 
 /* ---------- Cards ---------- */
@@ -190,7 +196,6 @@ h2 {
         padding: 0;
         background: none;
     }
-    .btn-primary { width: auto; min-width: 200px; padding: 0 32px; }
 }
 
 /* ---------- Board ---------- */
