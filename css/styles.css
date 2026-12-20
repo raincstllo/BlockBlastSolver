@@ -4,7 +4,7 @@
     --card: #ffffff;
     --well: #f9fafb;
     --ink: #111827;
-    --muted: #6b7280;
+    --muted: #5b6270;
     --hairline: #e5e7eb;
 
     --cell: #e5e7eb;
@@ -112,6 +112,8 @@ h1 {
         max-height: calc(100vh - 48px);
         overflow-y: auto;
         overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: #d1d5db transparent;
     }
 }
 
@@ -321,7 +323,7 @@ h2 {
 /* Phone: one large editor at a time, picked with the segmented control. */
 @media (max-width: 699px) {
     .piece[hidden] { display: none; }
-    .piece-label { visibility: hidden; }
+    .piece { padding-top: 8px; }
 }
 
 /* Wider: all three editors side by side; the segmented control is not needed. */
