@@ -10,7 +10,7 @@ function runSolver() {
     }
 
     const result = solve(copyBoard(state.grid), shapes);
-    if (result.success) renderSteps(result.steps, shapes);
+    if (result.success) renderSteps(result.steps, shapes, continueFrom);
     else showUnwinnable();
     revealSolution();
 }
@@ -22,6 +22,18 @@ function revealSolution() {
     if (top >= 0 && top < window.innerHeight - 160) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     title.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+}
+
+// Loads the board left after the last step so the next round starts from it.
+function continueFrom(finalBoard) {
+    finalBoard.forEach((row, r) => { state.grid[r] = [...row]; });
+    createGrid();
+    state.figures = Array.from({ length: FIGURE_COUNT }, createEmptyFigure);
+    renderFigures();
+    selectPiece(0);
+    showEmptySolution();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('board-title').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }
 
 function clearBoard() {

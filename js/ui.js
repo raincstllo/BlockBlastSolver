@@ -204,7 +204,7 @@ function describeClears(clears) {
     return n === 1 ? 'Clears 1 line' : `Clears ${n} lines`;
 }
 
-function renderSteps(steps, shapes) {
+function renderSteps(steps, shapes, onContinue) {
     const container = document.getElementById('solution');
     container.innerHTML = '';
 
@@ -271,7 +271,19 @@ function renderSteps(steps, shapes) {
         list.appendChild(item);
     });
 
-    container.appendChild(list);
+    const footer = document.createElement('div');
+    footer.className = 'continue';
+    const hint = document.createElement('p');
+    hint.className = 'continue-hint';
+    hint.textContent = 'Made these moves? Load the final board and draw your next pieces.';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-secondary';
+    btn.textContent = 'Continue from here';
+    btn.addEventListener('click', () => onContinue(steps.at(-1).board));
+    footer.append(hint, btn);
+
+    container.append(list, footer);
 }
 
 function showNotice(title, detail) {

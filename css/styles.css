@@ -180,6 +180,21 @@ h2 {
 .btn-primary:hover { background: var(--blue-hover); }
 .btn-primary:active { background: var(--blue-press); transform: scale(0.99); }
 
+.btn-secondary {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--blue-tint);
+    color: var(--blue);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease), transform 150ms var(--ease);
+}
+.btn-secondary:hover { background: #dbeafe; }
+.btn-secondary:active { background: #bfdbfe; transform: scale(0.99); }
+
 .solve-bar {
     position: sticky;
     bottom: 0;
@@ -435,6 +450,24 @@ h2 {
 
 @keyframes step-in {
     from { opacity: 0; transform: translateY(8px); }
+}
+
+.continue {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline);
+}
+.continue-hint {
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+@media (max-width: 559px) {
+    .continue .btn-secondary { width: 100%; }
 }
 
 .notice {
