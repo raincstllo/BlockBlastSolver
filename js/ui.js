@@ -231,13 +231,13 @@ function renderSteps(steps, shapes) {
         text.className = 'step-text';
         const title = document.createElement('span');
         title.className = 'step-title';
-        title.textContent = `Place piece ${i + 1}`;
+        title.textContent = `Place piece ${s.piece + 1}`;
         const sub = document.createElement('span');
         sub.className = clearsText ? 'step-sub clears' : 'step-sub';
         sub.textContent = clearsText || 'No lines cleared';
         text.append(title, sub);
 
-        const shape = shapes[i];
+        const shape = shapes[s.piece];
         const thumb = document.createElement('span');
         thumb.className = 'step-shape';
         thumb.setAttribute('aria-hidden', 'true');
@@ -254,7 +254,7 @@ function renderSteps(steps, shapes) {
         const board = document.createElement('div');
         board.className = 'mini-board';
         board.setAttribute('role', 'img');
-        board.setAttribute('aria-label', `Board after placing piece ${i + 1}`);
+        board.setAttribute('aria-label', `Board after placing piece ${s.piece + 1}`);
         for (let r = 0; r < ROWS; r++) {
             for (let c = 0; c < COLS; c++) {
                 const cell = document.createElement('div');
@@ -292,5 +292,5 @@ function showEmptySolution() {
 }
 
 function showUnwinnable() {
-    showNotice('No solution found', 'These pieces don’t fit in order 1, 2, 3. Check that the board and pieces match your game.');
+    showNotice('No solution found', 'These pieces don’t fit in any order. Check that the board and pieces match your game.');
 }
