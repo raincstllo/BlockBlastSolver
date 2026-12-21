@@ -194,6 +194,27 @@ h2 {
 }
 .btn-secondary:hover { background: #dbeafe; }
 .btn-secondary:active { background: #bfdbfe; transform: scale(0.99); }
+.btn-secondary:disabled { opacity: 0.6; cursor: progress; }
+
+.upload-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 0 4px 14px;
+}
+.upload-bar .btn-secondary { flex: none; }
+.upload-status {
+    flex: 1 1 220px;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+.upload-status.ok { color: #15803d; }
+.upload-status.warn { color: #b45309; }
+.upload-status.error { color: var(--danger); }
+@media (max-width: 559px) {
+    .upload-bar .btn-secondary { width: 100%; }
+}
 
 .solve-bar {
     position: sticky;

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/styles.css">
     <script src="js/config.js" defer></script>
     <script src="js/solver.js" defer></script>
+    <script src="js/screenshot.js" defer></script>
     <script src="js/ui.js" defer></script>
     <script src="js/main.js" defer></script>
 </head>
@@ -20,6 +21,12 @@
             </div>
             <button id="reset-all" type="button" class="link-btn">Reset</button>
         </header>
+
+        <div class="upload-bar">
+            <button id="upload-btn" type="button" class="btn-secondary">Upload screenshot</button>
+            <input id="upload-input" type="file" accept="image/*" hidden>
+            <p id="upload-status" class="upload-status" aria-live="polite">Fill the board and pieces from a screenshot of your game.</p>
+        </div>
 
         <main class="layout">
             <section class="card board-card" aria-labelledby="board-title">
