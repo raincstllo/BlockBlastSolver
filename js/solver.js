@@ -179,10 +179,11 @@ function searchBest(rows, pieces, remaining, lines, combo) {
     return best;
 }
 
-// Finds the best order and placement of all pieces.
+// Finds the best order and placement of the drawn pieces. Empty pieces (null) are skipped.
 function solve(board, shapes) {
-    const pieces = shapes.map(shapeMasks);
-    const best = searchBest(toRowMasks(board), pieces, shapes.map((_, i) => i), 0, 0);
+    const pieces = shapes.map(s => (s ? shapeMasks(s) : null));
+    const drawn = shapes.map((s, i) => (s ? i : -1)).filter(i => i >= 0);
+    const best = searchBest(toRowMasks(board), pieces, drawn, 0, 0);
     if (!best) return { success: false };
 
     // Replay the winning moves on the full board to build the steps shown in the UI.

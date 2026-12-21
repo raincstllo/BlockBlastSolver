@@ -288,7 +288,7 @@ function showNotice(title, detail) {
 
 function showEmptySolution() {
     document.getElementById('solution').innerHTML =
-        '<p class="empty">Mark your board, draw your three pieces, then tap Solve.</p>';
+        '<p class="empty">Mark your board, draw your pieces, then tap Solve.</p>';
 }
 
 function showUnwinnable() {

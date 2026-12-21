@@ -2,13 +2,9 @@
 
 function runSolver() {
     const shapes = state.figures.map(extractShape);
-    const missing = shapes.map((s, i) => (s ? null : i + 1)).filter(Boolean);
-    if (missing.length) {
-        const which = missing.length > 1
-            ? `Pieces ${missing.slice(0, -1).join(', ')} and ${missing.at(-1)} are empty.`
-            : `Piece ${missing[0]} is empty.`;
-        showNotice('Draw all three pieces', `${which} Draw them in Pieces, then tap Solve again.`);
-        selectPiece(missing[0] - 1);
+    if (shapes.every(s => !s)) {
+        showNotice('Draw a piece', 'Draw at least one piece in Pieces, then tap Solve again.');
+        selectPiece(0);
         revealSolution();
         return;
     }
