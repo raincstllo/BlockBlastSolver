@@ -50,17 +50,25 @@ function findBoard(im) {
         rows.push({ y, left, right });
     }
 
+    // Decorations beside the board (glowing dots, lights) push the edges out on a
+    // few rows at a time, so a run may skip short stretches of rows that don't match.
+    const maxGap = height * 0.02;
+    const matches = (row, start) => Math.abs(row.left - start.left) <= width * 0.01
+        && Math.abs(row.right - start.right) <= width * 0.01;
+
     let best = null;
     let i = 0;
     while (i < rows.length) {
         const start = rows[i];
         if (start.left < 0 || start.right < 0 || start.right - start.left < width * 0.5) { i++; continue; }
+        const run = [start];
         let j = i + 1;
-        while (j < rows.length
-            && Math.abs(rows[j].left - start.left) <= width * 0.01
-            && Math.abs(rows[j].right - start.right) <= width * 0.01) j++;
+        while (j < rows.length && rows[j].y - run.at(-1).y <= maxGap) {
+            if (matches(rows[j], start)) run.push(rows[j]);
+            j++;
+        }
+        j = rows.indexOf(run.at(-1)) + 1;
 
-        const run = rows.slice(i, j);
         const left = median(run.map(r => r.left));
         const right = median(run.map(r => r.right));
         const size = right - left;
