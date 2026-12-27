@@ -156,13 +156,21 @@ function trayMask(im, area, step) {
     for (let x = area.left; x <= area.right; x += step) edge.push(im.rgb(x, area.top), im.rgb(x, area.bottom));
     for (let y = area.top; y <= area.bottom; y += step) edge.push(im.rgb(area.left, y), im.rgb(area.right, y));
     const bg = medianColor(edge);
+    const bgLum = Math.max(1, luminance(bg));
+
+    // A drop shadow is the background made darker: same hue, lower brightness.
+    // Dark pieces (deep red, blue) are darker too, but their hue gives them away.
+    const isShadow = p => {
+        const k = luminance(p) / bgLum;
+        if (k >= 1) return false;
+        return colorDistance(p, bg.map(v => v * k)) < 35;
+    };
 
     const cols = Math.floor((area.right - area.left) / step) + 1;
     const rows = Math.floor((area.bottom - area.top) / step) + 1;
     const mask = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
         const p = im.rgb(area.left + c * step, area.top + r * step);
-        // Brighter or clearly different color than the background; drop shadows are only darker.
-        return colorDistance(p, bg) > 45 && luminance(p) > luminance(bg) - 15;
+        return colorDistance(p, bg) > 45 && !isShadow(p);
     }));
     return { mask, rows, cols };
 }
